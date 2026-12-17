@@ -46,7 +46,7 @@ targets:
       properties:
         CFBundleDisplayName: KOMPTA
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "18"
+        CFBundleVersion: "17"
         # Chiffrement standard uniquement (HTTPS) → exempté, pas de question export.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
@@ -111,7 +111,7 @@ targets:
       properties:
         CFBundleDisplayName: KOMPTA
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "18"
+        CFBundleVersion: "17"
         LSMinimumSystemVersion: "14.0"
         NSHumanReadableCopyright: "© 2026 Adansonia"
         ITSAppUsesNonExemptEncryption: false
@@ -130,29 +130,7 @@ targets:
         com.apple.security.files.user-selected.read-write: true
         # KomptaMac garde le paiement carte web/manuel existant.
 
-  KomptaShots:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - path: Shots
-      - path: Kompta.storekit
-        buildPhase: resources
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Kompta
-    dependencies:
-      - target: Kompta
-
 schemes:
-  KomptaShots:
-    build:
-      targets:
-        Kompta: all
-        KomptaShots: [test]
-    test:
-      targets:
-        - KomptaShots
   # Active la config StoreKit Testing locale (Kompta.storekit) sur le schéma
   # iOS, pour tester les achats intégrés en simulateur SANS produits réels
   # App Store Connect. Xcode → Product > Scheme > Edit Scheme > Run > Options

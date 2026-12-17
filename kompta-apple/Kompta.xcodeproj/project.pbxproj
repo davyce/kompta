@@ -40,7 +40,6 @@
 		5AA09F6FD212AE1BE5723929 /* HRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028679E157A10132898A78BE /* HRView.swift */; };
 		5C81A14C0B020F97A7380BE8 /* DownloadButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868253779BC26B47B67C3BB2 /* DownloadButton.swift */; };
 		5D5CC616727156DA86FC2348 /* FinanceCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF68C74D092585F0B42F595 /* FinanceCharts.swift */; };
-		5F733B1F34CB40FA0CB5557C /* Kompta.storekit in Resources */ = {isa = PBXBuildFile; fileRef = BCDDFFABF89BA65DBEB964A1 /* Kompta.storekit */; };
 		62A11CB0F80F61DC4708A3A4 /* GlassComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27610E5929BD66FE3262DA7D /* GlassComponents.swift */; };
 		62F376CD3EEF9D632C5F0A5A /* OpeningBalanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4ED7FCDB17440493F2A160 /* OpeningBalanceView.swift */; };
 		63E6257EA34E326E374F4032 /* TapToPayCheckout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF2B126C1A3D30E2A6F69A9 /* TapToPayCheckout.swift */; };
@@ -77,7 +76,6 @@
 		9F80F01B7F0CC00827BEA799 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BC6742147800EE9A8D3E369D /* PrivacyInfo.xcprivacy */; };
 		A199839B982B5DBE9E385762 /* DownloadButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868253779BC26B47B67C3BB2 /* DownloadButton.swift */; };
 		A2847907D197B5B9A9F116B8 /* GroupsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944E74E3BA6A099DB14D1B97 /* GroupsViews.swift */; };
-		A3E740A44D3805B03A95DE5B /* Shots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D28B4BA055E93AE94FD220 /* Shots.swift */; };
 		A47047E9B448D767BE246B51 /* FeatureTour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D6D6CE31D2190E2B95D1BD5 /* FeatureTour.swift */; };
 		A9D41BCBB5454EF8A3E9319B /* FinanceCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF68C74D092585F0B42F595 /* FinanceCharts.swift */; };
 		A9FF4B865BCEC12CCD2ECFCF /* limule-avatar-40.png in Resources */ = {isa = PBXBuildFile; fileRef = B665A2C05922DA21F70C8953 /* limule-avatar-40.png */; };
@@ -124,16 +122,6 @@
 		FEEDBB9988A519C6C1FA4B52 /* LimuleDocumentChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DEA1E7799EEA39F09ECBEAE /* LimuleDocumentChatView.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		4D5B4D49403077CBD96AE3CE /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 4361C51F8C4FC643219416FB /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 342D1AF2939EF8D06C98B381;
-			remoteInfo = Kompta;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXFileReference section */
 		028679E157A10132898A78BE /* HRView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HRView.swift; sourceTree = "<group>"; };
 		05551DCC6BB239FDF60E6E77 /* InvestmentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvestmentsView.swift; sourceTree = "<group>"; };
@@ -155,7 +143,6 @@
 		3F0B1CFF7AFC9EDA6569A371 /* CrmViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrmViews.swift; sourceTree = "<group>"; };
 		4487D3CE978220483B82CD67 /* AIAnalysisPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAnalysisPanel.swift; sourceTree = "<group>"; };
 		48A309EFA85475F24ACDC2C6 /* MarkdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownText.swift; sourceTree = "<group>"; };
-		51D28B4BA055E93AE94FD220 /* Shots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shots.swift; sourceTree = "<group>"; };
 		55170B62A38E88B30FA3639D /* PDFExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExport.swift; sourceTree = "<group>"; };
 		57D2D8C816BBD4F12A937088 /* EnterpriseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnterpriseViews.swift; sourceTree = "<group>"; };
 		5E66EBB800555BAFECCA5529 /* KomptaMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KomptaMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -182,12 +169,10 @@
 		BA9AB050A928D42ABCE3C91A /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		BC4ED7FCDB17440493F2A160 /* OpeningBalanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpeningBalanceView.swift; sourceTree = "<group>"; };
 		BC6742147800EE9A8D3E369D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		BCDDFFABF89BA65DBEB964A1 /* Kompta.storekit */ = {isa = PBXFileReference; path = Kompta.storekit; sourceTree = "<group>"; };
 		CCCD400A2F01D1FC8501CA3E /* SecurityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityView.swift; sourceTree = "<group>"; };
 		CD3C4B1A737FB5A72049C980 /* EntitlementsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementsManager.swift; sourceTree = "<group>"; };
 		CDBEC2E5CA29CA7A9F7BBCF9 /* DomainModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainModels.swift; sourceTree = "<group>"; };
 		D18A3E3928711BDE0FA1C5B3 /* KomptaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KomptaApp.swift; sourceTree = "<group>"; };
-		D378261D629C6819DE65AD63 /* KomptaShots.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KomptaShots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB44CA87A160669133544A47 /* CollaborationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollaborationViews.swift; sourceTree = "<group>"; };
 		E0BA214CE53A54B1660EC7E4 /* CompanyTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanyTheme.swift; sourceTree = "<group>"; };
 		E176A484AD1CA84ECA25942D /* AdminModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminModels.swift; sourceTree = "<group>"; };
@@ -260,20 +245,11 @@
 			path = Onboarding;
 			sourceTree = "<group>";
 		};
-		3F440C16C2A1ADF30BFDCCBE /* Shots */ = {
-			isa = PBXGroup;
-			children = (
-				51D28B4BA055E93AE94FD220 /* Shots.swift */,
-			);
-			path = Shots;
-			sourceTree = "<group>";
-		};
 		59893025EA812753596C7E62 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				7845C7FFF59BE30DD1426B8E /* Kompta.app */,
 				5E66EBB800555BAFECCA5529 /* KomptaMac.app */,
-				D378261D629C6819DE65AD63 /* KomptaShots.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -414,8 +390,6 @@
 		EE80FD6FA50A8601F3BBF673 = {
 			isa = PBXGroup;
 			children = (
-				BCDDFFABF89BA65DBEB964A1 /* Kompta.storekit */,
-				3F440C16C2A1ADF30BFDCCBE /* Shots */,
 				1164A04438E8BBD212D17CD7 /* Sources */,
 				59893025EA812753596C7E62 /* Products */,
 			);
@@ -482,25 +456,6 @@
 			productReference = 5E66EBB800555BAFECCA5529 /* KomptaMac.app */;
 			productType = "com.apple.product-type.application";
 		};
-		E2319D67216B0C2E0F0DDDE9 /* KomptaShots */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 6BDF42C0C19721971D717E4C /* Build configuration list for PBXNativeTarget "KomptaShots" */;
-			buildPhases = (
-				4068A5850D15CC0569B8F5B9 /* Sources */,
-				CB382A021F4C17FFF5DD6144 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				6CD3E7152BE96B4DF2A13B17 /* PBXTargetDependency */,
-			);
-			name = KomptaShots;
-			packageProductDependencies = (
-			);
-			productName = KomptaShots;
-			productReference = D378261D629C6819DE65AD63 /* KomptaShots.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -517,11 +472,6 @@
 					CF51FF321DD3C694282EE28C = {
 						DevelopmentTeam = 264EZSM3VZ;
 						ProvisioningStyle = Automatic;
-					};
-					E2319D67216B0C2E0F0DDDE9 = {
-						DevelopmentTeam = 264EZSM3VZ;
-						ProvisioningStyle = Automatic;
-						TestTargetID = 342D1AF2939EF8D06C98B381;
 					};
 				};
 			};
@@ -544,7 +494,6 @@
 			targets = (
 				342D1AF2939EF8D06C98B381 /* Kompta */,
 				CF51FF321DD3C694282EE28C /* KomptaMac */,
-				E2319D67216B0C2E0F0DDDE9 /* KomptaShots */,
 			);
 		};
 /* End PBXProject section */
@@ -570,25 +519,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		CB382A021F4C17FFF5DD6144 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5F733B1F34CB40FA0CB5557C /* Kompta.storekit in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		4068A5850D15CC0569B8F5B9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A3E740A44D3805B03A95DE5B /* Shots.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AD63B1993867C97341E3CF36 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -711,32 +644,7 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		6CD3E7152BE96B4DF2A13B17 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 342D1AF2939EF8D06C98B381 /* Kompta */;
-			targetProxy = 4D5B4D49403077CBD96AE3CE /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin XCBuildConfiguration section */
-		0EEF22F705CC8AAAE8D78F02 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adansonia.KomptaShots;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Kompta;
-			};
-			name = Debug;
-		};
 		1547DD03DD532A52609A9830 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -940,23 +848,6 @@
 			};
 			name = Release;
 		};
-		DF6D18B611901C5D7F1C79E8 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.adansonia.KomptaShots;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = Kompta;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -965,15 +856,6 @@
 			buildConfigurations = (
 				7379D41C3E0761EC3CFBBACA /* Debug */,
 				C8EB6621B80D2C7505517F9F /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		6BDF42C0C19721971D717E4C /* Build configuration list for PBXNativeTarget "KomptaShots" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				0EEF22F705CC8AAAE8D78F02 /* Debug */,
-				DF6D18B611901C5D7F1C79E8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
