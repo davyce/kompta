@@ -99,3 +99,11 @@ def test_invoice_payment_posts_entry():
         # Dr trésorerie (531 mobile money) / Cr clients (411)
         codes = {l["account_code"] for l in pay_entries[0]["lines"]}
         assert "411" in codes
+
+
+def test_from_cents_accepte_les_sommes_postgres():
+    from decimal import Decimal
+
+    from app.services.accounting import from_cents
+
+    assert from_cents(Decimal("12345")) == 123.45

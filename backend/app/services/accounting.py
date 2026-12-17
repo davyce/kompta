@@ -29,7 +29,8 @@ def to_cents(amount: float | int) -> int:
 
 def from_cents(cents: int) -> float:
     """Reconvertit des centimes en montant décimal pour l'affichage/JSON."""
-    return round((cents or 0) / 100.0, 2)
+    # PostgreSQL renvoie les SUM en Decimal : on convertit avant de diviser.
+    return round(float(cents or 0) / 100.0, 2)
 
 
 # ── Plan comptable SYSCOHADA-lite par défaut ────────────────────────────────

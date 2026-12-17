@@ -59,7 +59,7 @@ def mock_declaration_response(payload: DeclarationRequest) -> dict[str, Any]:
     }
 
 
-async def _deepseek_chat(messages: list[dict[str, str]], max_tokens: int = 900) -> str | None:
+async def _deepseek_chat(messages: list[dict[str, str]], max_tokens: int = 3000) -> str | None:
     settings = get_settings()
     if not settings.deepseek_api_key:
         return None
@@ -144,7 +144,7 @@ async def generate_declaration(payload: DeclarationRequest) -> dict[str, Any]:
                 ),
             },
         ],
-        max_tokens=700,
+        max_tokens=2000,
     )
     if not content:
         if _ai_is_prod():
@@ -263,7 +263,7 @@ async def analyze_document(title: str, filename: str, content_preview: str = "")
                 "content": f"Titre: {title}\nNom fichier: {filename}\nExtrait:\n{content_preview[:3000]}",
             },
         ],
-        max_tokens=600,
+        max_tokens=2000,
     )
     if not content:
         if _ai_is_prod():
@@ -312,7 +312,7 @@ async def generate_contract_clauses(company_name: str, employee_payload: dict[st
                 "content": f"Entreprise: {company_name}\nEmploye:\n{json.dumps(employee_payload, ensure_ascii=False)}",
             },
         ],
-        max_tokens=900,
+        max_tokens=4000,
     )
     if not content:
         if _ai_is_prod():
