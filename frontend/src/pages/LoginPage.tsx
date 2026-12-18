@@ -12,10 +12,10 @@ import { api } from "../services/api";
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { login, registerCompany } = useAuth();
+  const { login, loginWithCode, registerCompany } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "register" | "reset" | "reset_confirm">(
+  const [mode, setMode] = useState<"login" | "code" | "register" | "reset" | "reset_confirm">(
     new URLSearchParams(window.location.search).get("mode") === "register" ? "register" : "login"
   );
   // Page publique/vitrine : toujours en mode clair, quelle que soit la
@@ -51,6 +51,52 @@ export function LoginPage() {
     accept_disclaimer: false,
   });
   const [error, setError] = useState("");
+  // Double authentification (TOTP) et connexion par code reçu par e-mail ou SMS
+  const [totp, setTotp] = useState("");
+  const [needTotp, setNeedTotp] = useState(false);
+  const [codeSent, setCodeSent] = useState<{ masked: string } | null>(null);
+  const [loginCode, setLoginCode] = useState("");
+  const [methods, setMethods] = useState<{ email_code: boolean; sms_code: boolean } | null>(null);
+  useEffect(() => {
+    api.authMethods().then(setMethods).catch(() => setMethods(null));
+  }, []);
+
+  function afterLogin(response: { user: { role?: string }; must_change_password: boolean }) {
+    if (response.user.role === "super_admin") { navigate("/admin"); return; }
+    if (response.must_change_password) { navigate("/activation"); return; }
+    navigate("/workspace");
+  }
+
+  async function onSendCode(event?: FormEvent) {
+    event?.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const r = await api.requestLoginCode(email.trim());
+      setCodeSent({ masked: r.masked });
+      setLoginCode("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("auth.error"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onVerifyCode(event: FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const response = await loginWithCode(email.trim(), loginCode.trim(), totp.trim() || undefined);
+      afterLogin(response);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg === "2fa_required") { setNeedTotp(true); setError("Saisis aussi le code de ton application d'authentification."); }
+      else setError(msg || t("auth.loginFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }
   const [loading, setLoading] = useState(false);
   // Assistant de création en 3 étapes courtes (au lieu d'un unique formulaire
   // de 10 champs + pavé légal) : bien plus digeste sur mobile, où l'ancien
@@ -107,19 +153,12 @@ export function LoginPage() {
     try {
       // Trim défensif : iOS et Android peuvent ajouter des espaces invisibles
       // lors du copier-coller depuis SMS / email (mot de passe temporaire).
-      const response = await login(email.trim(), password.trim());
-      if (response.user.role === "super_admin") {
-        navigate("/admin");
-        return;
-      }
-      if (response.must_change_password) {
-        navigate("/activation");
-        return;
-      }
-      // Workspace selector — l'utilisateur choisit ensuite l'espace
-      navigate("/workspace");
+      const response = await login(email.trim(), password.trim(), totp.trim() || undefined);
+      afterLogin(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("auth.loginFailed"));
+      const msg = err instanceof Error ? err.message : "";
+      if (msg === "2fa_required") { setNeedTotp(true); setError("Saisis le code de ton application d'authentification."); }
+      else setError(msg || t("auth.loginFailed"));
     } finally {
       setLoading(false);
     }
@@ -242,18 +281,18 @@ export function LoginPage() {
           </header>
 
           <form
-            onSubmit={mode === "login" ? onSubmit : mode === "reset" ? onRequestReset : mode === "reset_confirm" ? onConfirmReset : onRegister}
+            onSubmit={mode === "login" ? onSubmit : mode === "code" ? (codeSent ? onVerifyCode : onSendCode) : mode === "reset" ? onRequestReset : mode === "reset_confirm" ? onConfirmReset : onRegister}
             className="w-full lg:max-w-md rounded-2xl lg:rounded-lg border border-stone-200 bg-white p-5 sm:p-6 shadow-soft"
           >
             <div className="mb-5">
               <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                {mode === "login" ? <KeyRound size={20} /> : mode === "reset" || mode === "reset_confirm" ? <ShieldCheck size={20} /> : <UserPlus size={20} />}
+                {mode === "login" || mode === "code" ? <KeyRound size={20} /> : mode === "reset" || mode === "reset_confirm" ? <ShieldCheck size={20} /> : <UserPlus size={20} />}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-ink">
-                {mode === "login" ? t("auth.loginTitle") : mode === "reset" ? t("auth.resetTitle") : mode === "reset_confirm" ? t("auth.resetConfirmTitle") : t("auth.registerTitle")}
+                {mode === "login" || mode === "code" ? t("auth.loginTitle") : mode === "reset" ? t("auth.resetTitle") : mode === "reset_confirm" ? t("auth.resetConfirmTitle") : t("auth.registerTitle")}
               </h2>
               <p className="mt-1 text-sm text-stone-500 leading-snug">
-                {mode === "login"
+                {mode === "login" || mode === "code"
                   ? t("auth.loginSubtitle")
                   : mode === "reset"
                   ? t("auth.resetSubtitle")
@@ -261,12 +300,12 @@ export function LoginPage() {
                   ? t("auth.resetConfirmSubtitle")
                   : t("auth.registerSubtitle")}
               </p>
-              {(mode === "login" || mode === "register") && (
+              {(mode === "login" || mode === "code" || mode === "register") && (
                 <div className="mt-4 grid grid-cols-2 rounded-xl bg-stone-100 p-1">
                   <button
                     type="button"
                     onClick={() => { setMode("login"); setError(""); }}
-                    className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === "login" ? "bg-white text-ink shadow-sm" : "text-stone-500 active:bg-stone-200"}`}
+                    className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === "login" || mode === "code" ? "bg-white text-ink shadow-sm" : "text-stone-500 active:bg-stone-200"}`}
                   >
                     {t("auth.tabLogin")}
                   </button>
@@ -327,6 +366,55 @@ export function LoginPage() {
                     className="text-xs text-emerald-600 hover:underline"
                   >
                     {t("auth.forgotPassword")}
+                  </button>
+                  {needTotp && (
+                    <TextInput
+                      label="Code de double authentification"
+                      value={totp}
+                      onChange={(event) => setTotp(event.target.value)}
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      autoFocus
+                    />
+                  )}
+                </>
+              ) : mode === "code" ? (
+                <>
+                  <TextInput
+                    label={t("auth.emailOrPhone")}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    disabled={!!codeSent}
+                  />
+                  {codeSent && (
+                    <>
+                      <p className="text-xs text-stone-500">Un code à 6 chiffres a été envoyé à {codeSent.masked}. Il expire dans 10 minutes.</p>
+                      <TextInput
+                        label="Code reçu"
+                        value={loginCode}
+                        onChange={(event) => setLoginCode(event.target.value)}
+                        autoComplete="one-time-code"
+                        inputMode="numeric"
+                        autoFocus
+                      />
+                      {needTotp && (
+                        <TextInput
+                          label="Code de double authentification"
+                          value={totp}
+                          onChange={(event) => setTotp(event.target.value)}
+                          autoComplete="one-time-code"
+                          inputMode="numeric"
+                        />
+                      )}
+                      <button type="button" onClick={() => onSendCode()} className="text-xs text-emerald-600 hover:underline">Renvoyer le code</button>
+                    </>
+                  )}
+                  <button type="button" onClick={() => { setMode("login"); setCodeSent(null); setNeedTotp(false); setError(""); }} className="block text-xs text-stone-400 hover:underline">
+                    Utiliser mon mot de passe
                   </button>
                 </>
               ) : mode === "reset" ? (
@@ -465,7 +553,7 @@ export function LoginPage() {
                 >
                   {(loading || resetLoading) ? (
                     <LimuleAvatar state="thinking" size={22} />
-                  ) : mode === "login" ? (
+                  ) : mode === "login" || mode === "code" ? (
                     <ShieldCheck size={18} />
                   ) : mode === "register" && registerStep !== "consent" ? (
                     <ArrowRight size={18} />
@@ -474,6 +562,8 @@ export function LoginPage() {
                   )}
                   {(loading || resetLoading)
                     ? t("auth.verifying")
+                    : mode === "code"
+                    ? (codeSent ? t("auth.enter") : "Recevoir un code")
                     : mode === "login"
                     ? t("auth.enter")
                     : mode === "reset"
@@ -486,6 +576,16 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {mode === "login" && methods && (methods.email_code || methods.sms_code) && (
+              <button
+                type="button"
+                onClick={() => { setMode("code"); setError(""); setCodeSent(null); }}
+                className="mt-3 w-full rounded-xl sm:rounded-lg border border-stone-200 px-4 py-3 text-sm font-bold text-stone-700 hover:bg-stone-50"
+              >
+                Recevoir un code par e-mail{methods.sms_code ? " ou SMS" : ""}
+              </button>
+            )}
 
             {mode === "login" && (
               <GoogleSignInButton

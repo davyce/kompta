@@ -195,6 +195,8 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
     const isAuthPublicEndpoint =
       path === "/auth/login" ||
       path === "/auth/google" ||
+      path === "/auth/code/request" ||
+      path === "/auth/code/verify" ||
       path === "/auth/request-reset" ||
       path === "/auth/reset-password";
     if (response.status === 401 && !skipUnauthorizedLogout && !isAuthPublicEndpoint) {
@@ -219,10 +221,22 @@ async function requestBlob(path: string, options: RequestInit = {}): Promise<Blo
 }
 
 export const api = {
-  login: (email: string, password: string) =>
+  login: (email: string, password: string, totp_code?: string) =>
     request<LoginResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, ...(totp_code ? { totp_code } : {}) })
+    }),
+  authMethods: () =>
+    request<{ password: boolean; email_code: boolean; sms_code: boolean; google: boolean; apple: boolean }>("/auth/methods"),
+  requestLoginCode: (identifier: string) =>
+    request<{ sent: boolean; channel: "email" | "phone"; masked: string; expires_in: number }>("/auth/code/request", {
+      method: "POST",
+      body: JSON.stringify({ identifier })
+    }),
+  verifyLoginCode: (identifier: string, code: string, totp_code?: string) =>
+    request<LoginResponse>("/auth/code/verify", {
+      method: "POST",
+      body: JSON.stringify({ identifier, code, ...(totp_code ? { totp_code } : {}) })
     }),
   authConfig: () =>
     request<{ google_enabled: boolean; google_client_id: string }>("/auth/config"),

@@ -24,7 +24,8 @@ type AuthContextValue = {
   user: User | null;
   token: string | null;
   bootstrapping: boolean;
-  login: (email: string, password: string) => Promise<LoginResponse>;
+  login: (email: string, password: string, totpCode?: string) => Promise<LoginResponse>;
+  loginWithCode: (identifier: string, code: string, totpCode?: string) => Promise<LoginResponse>;
   loginWithGoogle: (credential: string) => Promise<LoginResponse>;
   registerCompany: (payload: CompanyRegistrationPayload) => Promise<LoginResponse>;
   createCompany: (payload: CompanyCreatePayload) => Promise<LoginResponse>;
@@ -111,8 +112,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       bootstrapping,
       setUser,
-      login: async (email: string, password: string) => {
-        const response = await api.login(email, password);
+      loginWithCode: async (identifier: string, code: string, totpCode?: string) => {
+        const response = await api.verifyLoginCode(identifier, code, totpCode);
+        setToken(response.access_token);
+        updateToken(response.access_token);
+        setUser(response.user);
+        return response;
+      },
+      login: async (email: string, password: string, totpCode?: string) => {
+        const response = await api.login(email, password, totpCode);
         setToken(response.access_token);
         updateToken(response.access_token);
         setUser(response.user);
