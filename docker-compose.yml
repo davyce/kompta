@@ -40,6 +40,13 @@ services:
       - AUTH_COOKIE_DOMAIN=${AUTH_COOKIE_DOMAIN:-}
       - AUTH_COOKIE_SECURE=${AUTH_COOKIE_SECURE:-true}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_IOS_CLIENT_ID=${GOOGLE_IOS_CLIENT_ID:-}
+      # Codes de connexion par SMS (voir backend/app/services/sms.py)
+      - SMS_BACKEND=${SMS_BACKEND:-console}
+      - SMS_PROVIDER=${SMS_PROVIDER:-generic}
+      - SMS_API_URL=${SMS_API_URL:-}
+      - SMS_API_KEY=${SMS_API_KEY:-}
+      - SMS_SENDER=${SMS_SENDER:-KOMPTA}
       # Sentry (no-op si DSN vide — cf. app/core/monitoring.py)
       - SENTRY_DSN=${SENTRY_DSN:-}
       - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
