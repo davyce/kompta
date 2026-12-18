@@ -45,7 +45,7 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: KOMPTA
-        CFBundleShortVersionString: "1.0"
+        CFBundleShortVersionString: "1.0.1"
         CFBundleVersion: "19"
         # Chiffrement standard uniquement (HTTPS) → exempté, pas de question export.
         ITSAppUsesNonExemptEncryption: false
