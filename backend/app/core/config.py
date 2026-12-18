@@ -71,6 +71,17 @@ class Settings(BaseSettings):
 
     # ── Connexion Google (OAuth « Se connecter avec Google ») ─────────────────
     google_client_id: str = ""
+    # Client OAuth « iOS » de Google (l'audience du jeton change selon l'appli) ; vide = bouton masqué.
+    google_ios_client_id: str = ""
+    # Identifiants d'app acceptés pour « Se connecter avec Apple » (audience du jeton).
+    apple_bundle_ids: str = "com.adansonia.kompta"
+
+    # ── SMS (codes de connexion) : console (dev) | http. Voir app/services/sms.py ──
+    sms_backend: str = "console"
+    sms_provider: str = "generic"      # generic | esms
+    sms_api_url: str = ""
+    sms_api_key: str = ""
+    sms_sender: str = "KOMPTA"
 
     # ── Email SMTP ────────────────────────────────────────────────────────────
     smtp_host: str = ""
@@ -94,6 +105,10 @@ class Settings(BaseSettings):
     @property
     def email_enabled(self) -> bool:
         return bool(self.smtp_host and self.smtp_user and self.smtp_password)
+
+    @property
+    def sms_enabled(self) -> bool:
+        return self.sms_backend == "http" and self.sms_api_url.startswith("https://") and bool(self.sms_api_key)
 
     @property
     def google_oauth_enabled(self) -> bool:

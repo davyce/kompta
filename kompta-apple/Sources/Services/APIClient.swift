@@ -76,12 +76,22 @@ actor APIClient {
         guard let http = resp as? HTTPURLResponse else { return data }
         switch http.statusCode {
         case 200..<300: return data
-        case 401: throw APIError.unauthorized
-        case 404: throw APIError.notFound
+        case 401 where !Self.isAuthAttempt(request): throw APIError.unauthorized
+        case 404 where !Self.isAuthAttempt(request): throw APIError.notFound
         default:
-            let msg = (try? JSONDecoder().decode([String: String].self, from: data)["detail"]) ?? "Erreur serveur"
+            // `detail` est une chaîne, mais aussi une liste pour une erreur de validation (422).
+            let detail = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["detail"]
+            let msg = (detail as? String) ?? (detail is [Any] ? "Vérifiez les informations saisies." : "Erreur serveur")
             throw APIError.serverError(http.statusCode, msg)
         }
+    }
+
+    /// Une tentative de connexion refusée (mot de passe, code, double authentification) n'est PAS une session expirée :
+    /// on garde le message du serveur pour l'afficher.
+    private static func isAuthAttempt(_ r: URLRequest) -> Bool {
+        let path = r.url?.path ?? ""
+        return ["/auth/login", "/auth/code/", "/auth/apple", "/auth/google", "/auth/request-reset", "/auth/reset-password"]
+            .contains { path.contains($0) } && !path.hasSuffix("/auth/apple/link")
     }
 
     private func decode<T: Decodable>(_ data: Data, as type: T.Type = T.self) throws -> T {
@@ -213,10 +223,49 @@ actor APIClient {
 
     // MARK: - Auth endpoints
 
-    struct LoginPayload: Encodable { let email: String; let password: String }
+    struct LoginPayload: Encodable { let email: String; let password: String; let totp_code: String? }
 
-    func login(email: String, password: String) async throws -> LoginResponse {
-        try await post("/auth/login", body: LoginPayload(email: email, password: password))
+    func login(email: String, password: String, totpCode: String? = nil) async throws -> LoginResponse {
+        try await post("/auth/login", body: LoginPayload(email: email, password: password, totp_code: totpCode))
+    }
+
+    // MARK: Connexion sans mot de passe (code e-mail / SMS, Apple, Google)
+
+    struct AuthMethods: Decodable {
+        let password: Bool
+        let email_code: Bool
+        let sms_code: Bool
+        let google: Bool
+        let google_ios_client_id: String?
+        let apple: Bool
+    }
+    struct CodeRequestResponse: Decodable {
+        let sent: Bool
+        let channel: String
+        let masked: String
+        let expires_in: Int
+        let dev_code: String?
+    }
+    private struct CodeRequestBody: Encodable { let identifier: String }
+    private struct CodeVerifyBody: Encodable { let identifier: String; let code: String; let totp_code: String? }
+    private struct AppleBody: Encodable { let identity_token: String }
+    private struct GoogleBody: Encodable { let credential: String }
+
+    func authMethods() async throws -> AuthMethods { try await get("/auth/methods") }
+    func requestLoginCode(identifier: String) async throws -> CodeRequestResponse {
+        try await post("/auth/code/request", body: CodeRequestBody(identifier: identifier))
+    }
+    func verifyLoginCode(identifier: String, code: String, totpCode: String? = nil) async throws -> LoginResponse {
+        try await post("/auth/code/verify", body: CodeVerifyBody(identifier: identifier, code: code, totp_code: totpCode))
+    }
+    func appleLogin(identityToken: String) async throws -> LoginResponse {
+        try await post("/auth/apple", body: AppleBody(identity_token: identityToken))
+    }
+    func linkApple(identityToken: String) async throws {
+        try await send("/auth/apple/link", body: AppleBody(identity_token: identityToken))
+    }
+    func googleLogin(idToken: String) async throws -> LoginResponse {
+        try await post("/auth/google", body: GoogleBody(credential: idToken))
     }
 
     /// Renouvelle le jeton de session tant que le serveur considère la session

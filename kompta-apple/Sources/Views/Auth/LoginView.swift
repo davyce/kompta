@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 
 struct LoginView: View {
     @EnvironmentObject private var auth: AuthManager
@@ -15,13 +16,20 @@ struct LoginView: View {
     @State private var isLoading = false
     @State private var errorMsg: String?
     @State private var successMsg: String?
+    @State private var methods: APIClient.AuthMethods?
+    @State private var totpCode = ""
+    @State private var needsTotp = false
+    @State private var codeIdentifier = ""
+    @State private var codeValue = ""
+    @State private var codeInfo: APIClient.CodeRequestResponse?
+    @Environment(\.webAuthenticationSession) private var webAuth
     @FocusState private var focus: Field?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     fileprivate enum AuthMode: String, CaseIterable {
-        case login, register, reset, resetConfirm
+        case login, register, reset, resetConfirm, code, codeVerify
     }
-    private enum Field { case email, password, company, admin, resetIdentifier, resetToken, newPassword }
+    private enum Field { case email, password, company, admin, resetIdentifier, resetToken, newPassword, identifier, otp, totp }
     private var isCompact: Bool { horizontalSizeClass == .compact }
 
     var body: some View {
@@ -54,7 +62,10 @@ struct LoginView: View {
                 }
             }
         }
+        #if !os(iOS)
         .onAppear { focus = .email }
+        #endif
+        .task { methods = try? await APIClient.shared.authMethods() }
     }
 
     private func formColumn(isWide: Bool, availableHeight: CGFloat = 0) -> some View {
@@ -150,6 +161,10 @@ struct LoginView: View {
                     resetRequestFields
                 case .resetConfirm:
                     resetConfirmFields
+                case .code:
+                    codeRequestFields
+                case .codeVerify:
+                    codeVerifyFields
                 }
             }
 
@@ -181,6 +196,8 @@ struct LoginView: View {
             .disabled(!canSubmit || isLoading)
             .opacity(isLoading ? 0.72 : 1)
 
+            if mode == .login { alternativeLogins }
+
             bottomActions
 
             HStack(alignment: .top, spacing: 8) {
@@ -210,6 +227,8 @@ struct LoginView: View {
             Image(systemName: "person.badge.plus.fill").foregroundStyle(KomptaBrand.primary)
         case .reset, .resetConfirm:
             Image(systemName: "shield.checkered").foregroundStyle(KomptaBrand.primary)
+        case .code, .codeVerify:
+            Image(systemName: "message.badge.filled.fill").foregroundStyle(KomptaBrand.primary)
         }
     }
 
@@ -235,6 +254,17 @@ struct LoginView: View {
                 kind: .password
             )
             .focused($focus, equals: .password)
+
+            if needsTotp {
+                AuthTextField(
+                    label: "Code de double authentification",
+                    icon: "lock.shield.fill",
+                    placeholder: "6 chiffres",
+                    text: $totpCode,
+                    kind: .oneTimeCode
+                )
+                .focused($focus, equals: .totp)
+            }
 
             Button {
                 setMode(.reset)
@@ -347,6 +377,9 @@ struct LoginView: View {
                 Text("Vous avez retrouvé votre accès ?").foregroundStyle(.secondary)
                 Button("Connexion") { setMode(.login) }
                     .foregroundStyle(KomptaBrand.primary)
+            case .code, .codeVerify:
+                Button("Utiliser mon mot de passe") { setMode(.login) }
+                    .foregroundStyle(KomptaBrand.primary)
             }
         }
         .font(.caption.bold())
@@ -381,6 +414,8 @@ struct LoginView: View {
     private var formTitle: String {
         switch mode {
         case .login: return "Connexion"
+        case .code: return "Recevoir un code"
+        case .codeVerify: return "Entrez votre code"
         case .register: return "Créer votre entreprise"
         case .reset: return "Réinitialiser l'accès"
         case .resetConfirm: return "Changer le mot de passe"
@@ -390,6 +425,8 @@ struct LoginView: View {
     private var formSubtitle: String {
         switch mode {
         case .login: return "Entrez dans votre cockpit KOMPTA."
+        case .code: return "Un code à usage unique vous est envoyé par e-mail ou par SMS, sans mot de passe."
+        case .codeVerify: return codeInfo.map { "Code envoyé à \($0.masked). Il expire dans 10 minutes." } ?? ""
         case .register: return "Créez votre espace entreprise en quelques champs."
         case .reset: return "Recevez ou générez un token sécurisé."
         case .resetConfirm: return "Utilisez le token reçu pour définir un nouveau mot de passe."
@@ -400,6 +437,8 @@ struct LoginView: View {
         if isLoading { return "Limule vérifie..." }
         switch mode {
         case .login: return "Entrer dans KOMPTA"
+        case .code: return "Recevoir mon code"
+        case .codeVerify: return "Valider le code"
         case .register: return "Créer et entrer"
         case .reset: return "Demander le token"
         case .resetConfirm: return "Changer le mot de passe"
@@ -411,6 +450,7 @@ struct LoginView: View {
         case .login: return "shield.checkered"
         case .register: return "person.badge.plus.fill"
         case .reset, .resetConfirm: return "key.fill"
+        case .code, .codeVerify: return "message.fill"
         }
     }
 
@@ -424,6 +464,10 @@ struct LoginView: View {
             return !resetIdentifier.trimmed.isEmpty
         case .resetConfirm:
             return !resetToken.trimmed.isEmpty && newPassword.count >= 8
+        case .code:
+            return codeIdentifier.trimmed.count >= 5
+        case .codeVerify:
+            return codeValue.trimmed.count == 6 && (!needsTotp || totpCode.trimmed.count == 6)
         }
     }
 
@@ -436,6 +480,7 @@ struct LoginView: View {
         mode = next
         errorMsg = nil
         successMsg = nil
+        if next == .login || next == .code { needsTotp = false; totpCode = ""; codeValue = "" }
         if next != .resetConfirm { resetResult = nil }
     }
 
@@ -447,7 +492,15 @@ struct LoginView: View {
         do {
             switch mode {
             case .login:
-                try await auth.login(email: email.trimmed, password: password.trimmed)
+                try await auth.login(email: email.trimmed, password: password.trimmed, totpCode: needsTotp ? totpCode.trimmed : nil)
+            case .code:
+                let r = try await APIClient.shared.requestLoginCode(identifier: codeIdentifier.trimmed)
+                codeInfo = r
+                codeValue = r.dev_code ?? ""      // seulement hors production
+                mode = .codeVerify
+            case .codeVerify:
+                try await auth.complete(try await APIClient.shared.verifyLoginCode(
+                    identifier: codeIdentifier.trimmed, code: codeValue.trimmed, totpCode: needsTotp ? totpCode.trimmed : nil))
             case .register:
                 try await auth.registerCompany(registration.payload)
             case .reset:
@@ -464,9 +517,105 @@ struct LoginView: View {
                 mode = .login
             }
         } catch {
-            errorMsg = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            handle(error)
         }
         isLoading = false
+    }
+
+    /// Message adapté : celui du serveur pour un refus de connexion, la double authentification demandée au besoin.
+    private func handle(_ error: Error) {
+        if case APIError.serverError(_, let m) = error {
+            if m == "2fa_required" {
+                needsTotp = true
+                errorMsg = "Entrez le code de votre application d'authentification pour continuer."
+                focus = .totp
+            } else { errorMsg = m }
+        } else if let e = error as? GoogleSignInFlow.Failure {
+            errorMsg = e.errorDescription
+        } else {
+            errorMsg = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    // MARK: - Apple, Google
+
+    private func handleApple(_ result: Result<ASAuthorization, Error>) async {
+        errorMsg = nil
+        switch result {
+        case .failure(let e):
+            if (e as? ASAuthorizationError)?.code != .canceled { errorMsg = "La connexion avec Apple a échoué. Réessaie." }
+        case .success(let auth0):
+            guard let cred = auth0.credential as? ASAuthorizationAppleIDCredential, let data = cred.identityToken,
+                  let token = String(data: data, encoding: .utf8) else { errorMsg = "La connexion avec Apple a échoué. Réessaie."; return }
+            isLoading = true; defer { isLoading = false }
+            do { try await auth.complete(try await APIClient.shared.appleLogin(identityToken: token)) } catch { handle(error) }
+        }
+    }
+
+    private func googleLogin() async {
+        guard let id = methods?.google_ios_client_id, !isLoading else { return }
+        errorMsg = nil; isLoading = true; defer { isLoading = false }
+        do {
+            let idToken = try await GoogleSignInFlow.idToken(clientId: id, session: webAuth)
+            try await auth.complete(try await APIClient.shared.googleLogin(idToken: idToken))
+        } catch GoogleSignInFlow.Failure.cancelled { return } catch { handle(error) }
+    }
+
+    private var alternativeLogins: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Rectangle().fill(Color.black.opacity(0.1)).frame(height: 1)
+                Text("ou").font(.caption).foregroundStyle(.secondary)
+                Rectangle().fill(Color.black.opacity(0.1)).frame(height: 1)
+            }
+            if methods?.email_code == true || methods?.sms_code == true {
+                Button { setMode(.code) } label: {
+                    Label("Recevoir un code par e-mail ou SMS", systemImage: "message.fill")
+                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).minHeight(48)
+                        .background(KomptaBrand.primary.opacity(0.1)).foregroundStyle(KomptaBrand.primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }.buttonStyle(.plain)
+            }
+            if methods?.apple != false {
+                SignInWithAppleButton(.continue, onRequest: { $0.requestedScopes = [.fullName, .email] },
+                                      onCompletion: { r in Task { await handleApple(r) } })
+                    .signInWithAppleButtonStyle(.black).frame(height: 48)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            if methods?.google_ios_client_id != nil {
+                Button { Task { await googleLogin() } } label: {
+                    Label("Continuer avec Google", systemImage: "g.circle.fill")
+                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).minHeight(48)
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.black.opacity(0.15), lineWidth: 1))
+                        .foregroundStyle(Color(hex: "#17211f") ?? .primary)
+                }.buttonStyle(.plain)
+            }
+        }
+        .disabled(isLoading)
+    }
+
+    private var codeRequestFields: some View {
+        AuthTextField(label: "E-mail ou numéro de téléphone", icon: "person.fill", placeholder: "vous@entreprise.com ou 06 123 4567",
+                      text: $codeIdentifier, kind: .plain)
+            .focused($focus, equals: .identifier)
+    }
+
+    private var codeVerifyFields: some View {
+        VStack(spacing: 14) {
+            AuthTextField(label: "Code à 6 chiffres", icon: "number", placeholder: "123456", text: $codeValue, kind: .oneTimeCode)
+                .focused($focus, equals: .otp)
+                .onChange(of: codeValue) { _, v in
+                    let digits = String(v.filter(\.isNumber).prefix(6))
+                    if digits != v { codeValue = digits }
+                }
+            if needsTotp {
+                AuthTextField(label: "Code de double authentification", icon: "lock.shield.fill", placeholder: "6 chiffres", text: $totpCode, kind: .oneTimeCode)
+                    .focused($focus, equals: .totp)
+            }
+            Button("Renvoyer le code") { Task { mode = .code; await submit() } }
+                .font(.caption.bold()).foregroundStyle(KomptaBrand.primary).buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -643,7 +792,7 @@ private struct AuthSecureField: View {
 }
 
 private enum AuthInputKind {
-    case plain, username, email, phone
+    case plain, username, email, phone, oneTimeCode
 
     #if os(iOS)
     var textContentType: UITextContentType? {
@@ -652,6 +801,7 @@ private enum AuthInputKind {
         case .username: return .username
         case .email: return .emailAddress
         case .phone: return .telephoneNumber
+        case .oneTimeCode: return .oneTimeCode
         }
     }
 
@@ -659,6 +809,7 @@ private enum AuthInputKind {
         switch self {
         case .email: return .emailAddress
         case .phone: return .phonePad
+        case .oneTimeCode: return .numberPad
         case .plain, .username: return .default
         }
     }

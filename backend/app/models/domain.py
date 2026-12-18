@@ -1759,3 +1759,27 @@ class Opportunity(TimestampMixin, Base):
     expected_close_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     notes: Mapped[str] = mapped_column(Text, default="")
     assigned_to_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+
+
+class OtpChallenge(TimestampMixin, Base):
+    """Code à usage unique envoyé par e-mail ou SMS pour se connecter (stocké HASHÉ)."""
+    __tablename__ = "otp_challenges"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    channel: Mapped[str] = mapped_column(String(10))            # "email" | "phone"
+    key: Mapped[str] = mapped_column(String(255), index=True)   # e-mail en minuscules, ou numéro sans indicatif ni zéros de tête
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    request_ip: Mapped[str] = mapped_column(String(64), default="")
+
+
+class LinkedIdentity(TimestampMixin, Base):
+    """Identité externe (Apple) rattachée à un utilisateur : l'e-mail Apple peut être masqué."""
+    __tablename__ = "linked_identities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    subject: Mapped[str] = mapped_column(String(255), index=True)

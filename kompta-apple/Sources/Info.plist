@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>17</string>
+	<string>19</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>
@@ -31,6 +31,8 @@
 	<string>KOMPTA utilise le Bluetooth pour détecter un lecteur de carte externe, si vous en connectez un.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>KOMPTA utilise la caméra pour scanner les codes-barres et QR codes de vos produits.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>KOMPTA utilise Face ID pour verrouiller et déverrouiller l'application.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KOMPTA a besoin de votre position pour valider les paiements par carte sans contact (Tap to Pay), conformément aux exigences des réseaux de cartes.</string>
 	<key>UILaunchScreen</key>

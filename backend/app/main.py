@@ -17,6 +17,7 @@ from app.api.routes_portal import router as portal_router
 from app.api.routes_crm import router as crm_router
 from app.api.routes_extra import router as extra_router
 from app.api.routes_features import router as features_router
+from app.api.routes_auth_alt import router as auth_alt_router
 from app.api.routes_fiscal import router as fiscal_router
 from app.api.routes_pos import router as pos_router
 from app.api.routes_safe_mode import router as safe_mode_router
@@ -507,6 +508,7 @@ app.include_router(portal_router, prefix=settings.api_prefix)
 app.include_router(crm_router, prefix=settings.api_prefix)
 app.include_router(extra_router, prefix=settings.api_prefix)
 app.include_router(features_router, prefix=settings.api_prefix)
+app.include_router(auth_alt_router, prefix=settings.api_prefix)
 app.include_router(fiscal_router, prefix=settings.api_prefix)
 app.include_router(pos_router, prefix=settings.api_prefix)
 app.include_router(safe_mode_router, prefix=settings.api_prefix)

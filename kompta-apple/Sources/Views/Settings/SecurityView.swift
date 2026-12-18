@@ -4,9 +4,12 @@
 //
 import SwiftUI
 import CoreImage.CIFilterBuiltins
+import AuthenticationServices
 
 struct SecurityView: View {
     @EnvironmentObject private var auth: AuthManager
+    @ObservedObject private var lock = BiometricLock.shared
+    @State private var appleMessage: String?
     @State private var enabled = false
     @State private var setup: TotpSetup?
     @State private var code = ""
@@ -15,6 +18,36 @@ struct SecurityView: View {
 
     var body: some View {
         Form {
+            if lock.isAvailable {
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { lock.enabled },
+                        set: { on in Task { if on { _ = await lock.enable() } else { lock.disable() } } }
+                    )) {
+                        Label("Verrouiller avec \(lock.methodName)", systemImage: "faceid")
+                    }
+                } header: {
+                    Text("Verrouillage de l'app")
+                } footer: {
+                    Text("KOMPTA demande \(lock.methodName) à l'ouverture et après 30 secondes passées en arrière-plan. Vous restez connecté.")
+                }
+            }
+            Section {
+                SignInWithAppleButton(.continue, onRequest: { $0.requestedScopes = [.email] }, onCompletion: { r in
+                    Task {
+                        guard case .success(let a) = r, let c = a.credential as? ASAuthorizationAppleIDCredential,
+                              let d = c.identityToken, let t = String(data: d, encoding: .utf8) else { return }
+                        do { try await APIClient.shared.linkApple(identityToken: t); appleMessage = "Apple est associé à votre compte." }
+                        catch { appleMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+                    }
+                })
+                .signInWithAppleButtonStyle(.black).frame(height: 44)
+                if let appleMessage { Text(appleMessage).font(.caption).foregroundStyle(.secondary) }
+            } header: {
+                Text("Se connecter avec Apple")
+            } footer: {
+                Text("Associez votre identifiant Apple pour vous connecter ensuite en un geste, même si Apple masque votre e-mail.")
+            }
             Section {
                 if enabled {
                     Label("Double authentification activée", systemImage: "checkmark.shield.fill")

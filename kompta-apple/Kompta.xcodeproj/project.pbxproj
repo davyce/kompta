@@ -14,6 +14,7 @@
 		106AFB4F36DD72888F56143B /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9AB050A928D42ABCE3C91A /* DashboardView.swift */; };
 		141BCE05198098138534A927 /* MarkdownText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A309EFA85475F24ACDC2C6 /* MarkdownText.swift */; };
 		16A81ECF434F2FD0D9D8E14D /* KeyboardDismiss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A76193916FB44DB0053BA29 /* KeyboardDismiss.swift */; };
+		1802DEC25F7013EA3A51A1BA /* BiometricLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21119E7BA448EF6C2485207F /* BiometricLock.swift */; };
 		1A2ED45EBD418F6D1F7A4EFE /* BankReconciliationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18CA87EE9665DBE036324EA /* BankReconciliationView.swift */; };
 		1C02606217916D82F1F25503 /* InvestmentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05551DCC6BB239FDF60E6E77 /* InvestmentsView.swift */; };
 		1E560E5B0199BDE8918FD1DD /* FinanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70651EA3DC1DB98BF48025CF /* FinanceViews.swift */; };
@@ -23,6 +24,7 @@
 		2BD1558A5E5DFA9F28816C67 /* KomptaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D18A3E3928711BDE0FA1C5B3 /* KomptaApp.swift */; };
 		2CB65EA47452A8A556A6E5A5 /* CompanySetupWizard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9471E40EB42F94905659F795 /* CompanySetupWizard.swift */; };
 		2EEFA07717C4F79B48299295 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF8CE3A9BAFAF147D13F64E2 /* Assets.xcassets */; };
+		30A82F46BD018596AC6780A3 /* GoogleSignInFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D22E6BCCF570B1E3D378786 /* GoogleSignInFlow.swift */; };
 		3ABF6C0446E2460C2B032C03 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA9AB050A928D42ABCE3C91A /* DashboardView.swift */; };
 		3BB0A8B8F0A41F254CA4A56D /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B229F26743F6401F25679836 /* KeychainHelper.swift */; };
 		3C9CE01B307A7E2DE47846C1 /* EnterpriseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D2D8C816BBD4F12A937088 /* EnterpriseViews.swift */; };
@@ -37,6 +39,7 @@
 		53E6594B60C88FFFBF3638F6 /* FinanceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70651EA3DC1DB98BF48025CF /* FinanceViews.swift */; };
 		53FFD748765527C04DEDB1D5 /* CollaborationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB44CA87A160669133544A47 /* CollaborationViews.swift */; };
 		564D92AFBE2E48BD9EF4F20D /* MarkdownText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A309EFA85475F24ACDC2C6 /* MarkdownText.swift */; };
+		5910EF9BF7E2AA566DE4C6DB /* GoogleSignInFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D22E6BCCF570B1E3D378786 /* GoogleSignInFlow.swift */; };
 		5AA09F6FD212AE1BE5723929 /* HRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028679E157A10132898A78BE /* HRView.swift */; };
 		5C81A14C0B020F97A7380BE8 /* DownloadButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868253779BC26B47B67C3BB2 /* DownloadButton.swift */; };
 		5D5CC616727156DA86FC2348 /* FinanceCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FF68C74D092585F0B42F595 /* FinanceCharts.swift */; };
@@ -88,6 +91,7 @@
 		BB43B6EA0532EEE5E70799B3 /* SuperAdminShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9774793C3306AE1DEFC9F8F /* SuperAdminShell.swift */; };
 		BB462B1371FC2680A6747AF9 /* POSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB8BC953013C1FAE6ADA929 /* POSView.swift */; };
 		BC2BE2253EE2B74C4EECBCEC /* SubscriptionPurchaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D534CA41B8F0A039F69679 /* SubscriptionPurchaseView.swift */; };
+		BD8BC072FC44828523263C4E /* BiometricLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21119E7BA448EF6C2485207F /* BiometricLock.swift */; };
 		C066C4069FAAC483234E55EC /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B229F26743F6401F25679836 /* KeychainHelper.swift */; };
 		C09BFD2F8BFFD63BD4022DB6 /* AppShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F7EC48B1C0BA411551319A /* AppShell.swift */; };
 		C231FF7716DCAB0BDE73374B /* EnterpriseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D2D8C816BBD4F12A937088 /* EnterpriseViews.swift */; };
@@ -131,6 +135,7 @@
 		0FB8BC953013C1FAE6ADA929 /* POSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = POSView.swift; sourceTree = "<group>"; };
 		12D534CA41B8F0A039F69679 /* SubscriptionPurchaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionPurchaseView.swift; sourceTree = "<group>"; };
 		1FFBBE5ED2595A8C9A067076 /* InventoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InventoryView.swift; sourceTree = "<group>"; };
+		21119E7BA448EF6C2485207F /* BiometricLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLock.swift; sourceTree = "<group>"; };
 		2333D4A2BC2297747BB6973E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		27610E5929BD66FE3262DA7D /* GlassComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassComponents.swift; sourceTree = "<group>"; };
 		297CEF818E8C1C947B5BEB89 /* PurchasesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchasesViews.swift; sourceTree = "<group>"; };
@@ -138,6 +143,7 @@
 		33D00FB95CA5427EB049A576 /* ScanProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanProductView.swift; sourceTree = "<group>"; };
 		34302996CFECB2C83D8235C1 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		39F612F06D2735D2A6A4A02E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3D22E6BCCF570B1E3D378786 /* GoogleSignInFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInFlow.swift; sourceTree = "<group>"; };
 		3D251BDB584F13900DFC765C /* ModuleHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModuleHub.swift; sourceTree = "<group>"; };
 		3DEA1E7799EEA39F09ECBEAE /* LimuleDocumentChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimuleDocumentChatView.swift; sourceTree = "<group>"; };
 		3F0B1CFF7AFC9EDA6569A371 /* CrmViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrmViews.swift; sourceTree = "<group>"; };
@@ -279,8 +285,10 @@
 			children = (
 				E63C89AFE0E41B33B6F45FF9 /* APIClient.swift */,
 				E948CFB53581DC0B86F422CA /* AuthManager.swift */,
+				21119E7BA448EF6C2485207F /* BiometricLock.swift */,
 				6DB940D3851D5679A32875AB /* CurrencyManager.swift */,
 				CD3C4B1A737FB5A72049C980 /* EntitlementsManager.swift */,
+				3D22E6BCCF570B1E3D378786 /* GoogleSignInFlow.swift */,
 				6CDB6590A320AF18F1593C2A /* StoreKitManager.swift */,
 				8DF2B126C1A3D30E2A6F69A9 /* TapToPayCheckout.swift */,
 			);
@@ -535,6 +543,7 @@
 				7C2B020019256D3AF5D87E27 /* AppShell.swift in Sources */,
 				0AEF8026D9E0D0342F6E7C96 /* AuthManager.swift in Sources */,
 				69F0A6A78A557F6F74FB32A2 /* BankReconciliationView.swift in Sources */,
+				1802DEC25F7013EA3A51A1BA /* BiometricLock.swift in Sources */,
 				67E456C33152D867E9D3B57A /* BusinessViews.swift in Sources */,
 				53FFD748765527C04DEDB1D5 /* CollaborationViews.swift in Sources */,
 				C6C4B755272B54CABF97BCCA /* CollectionMethodsView.swift in Sources */,
@@ -553,6 +562,7 @@
 				A9D41BCBB5454EF8A3E9319B /* FinanceCharts.swift in Sources */,
 				53E6594B60C88FFFBF3638F6 /* FinanceViews.swift in Sources */,
 				62A11CB0F80F61DC4708A3A4 /* GlassComponents.swift in Sources */,
+				5910EF9BF7E2AA566DE4C6DB /* GoogleSignInFlow.swift in Sources */,
 				715BE6B23BE795416C8452C2 /* GroupModels.swift in Sources */,
 				B05A553F779262032FD0174B /* GroupsViews.swift in Sources */,
 				FE5CFF7A4F917558BE3286AE /* HRExtraViews.swift in Sources */,
@@ -595,6 +605,7 @@
 				C09BFD2F8BFFD63BD4022DB6 /* AppShell.swift in Sources */,
 				9CD474F760156F9C2B355F41 /* AuthManager.swift in Sources */,
 				1A2ED45EBD418F6D1F7A4EFE /* BankReconciliationView.swift in Sources */,
+				BD8BC072FC44828523263C4E /* BiometricLock.swift in Sources */,
 				6F4196470C273EDE91D46215 /* BusinessViews.swift in Sources */,
 				249D24E7AE7E8C65C55EE0F9 /* CollaborationViews.swift in Sources */,
 				99276D991E4410F2CDF8A459 /* CollectionMethodsView.swift in Sources */,
@@ -613,6 +624,7 @@
 				5D5CC616727156DA86FC2348 /* FinanceCharts.swift in Sources */,
 				1E560E5B0199BDE8918FD1DD /* FinanceViews.swift in Sources */,
 				D94D1D5253F0A30862836C28 /* GlassComponents.swift in Sources */,
+				30A82F46BD018596AC6780A3 /* GoogleSignInFlow.swift in Sources */,
 				9C982BA88E06325FC59FAEB1 /* GroupModels.swift in Sources */,
 				A2847907D197B5B9A9F116B8 /* GroupsViews.swift in Sources */,
 				F87BFAAF08DBA02905925320 /* HRExtraViews.swift in Sources */,

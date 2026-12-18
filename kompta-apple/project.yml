@@ -46,12 +46,13 @@ targets:
       properties:
         CFBundleDisplayName: KOMPTA
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "17"
+        CFBundleVersion: "19"
         # Chiffrement standard uniquement (HTTPS) → exempté, pas de question export.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         # Scan de QR/code-barres produit (Caisse / Inventaire).
         NSCameraUsageDescription: "KOMPTA utilise la caméra pour scanner les codes-barres et QR codes de vos produits."
+        NSFaceIDUsageDescription: "KOMPTA utilise Face ID pour verrouiller et déverrouiller l'application."
         # Autorise uniquement les hôtes du réseau local (localhost, *.local) en
         # clair — n'affaiblit pas la sécurité prod (HTTP internet reste bloqué).
         NSAppTransportSecurity:
@@ -86,6 +87,12 @@ targets:
         # dès que la demande est approuvée (voir historique de conversation),
         # puis relancer `xcodegen generate`.
         # com.apple.developer.proximity-reader.payment.acceptance: true
+        # Se connecter avec Apple + mots de passe enregistrés liés au domaine (AutoFill).
+        # Le fichier .well-known/apple-app-site-association est servi par kompta0.com.
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.associated-domains:
+          - webcredentials:kompta0.com
+          - webcredentials:www.kompta0.com
     dependencies:
       - package: StripeTerminal
 
@@ -111,7 +118,7 @@ targets:
       properties:
         CFBundleDisplayName: KOMPTA
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "17"
+        CFBundleVersion: "19"
         LSMinimumSystemVersion: "14.0"
         NSHumanReadableCopyright: "© 2026 Adansonia"
         ITSAppUsesNonExemptEncryption: false
@@ -128,6 +135,8 @@ targets:
         com.apple.security.network.client: true
         # Imports CSV et téléchargements via fileImporter/exporter.
         com.apple.security.files.user-selected.read-write: true
+        # Se connecter avec Apple.
+        com.apple.developer.applesignin: [Default]
         # KomptaMac garde le paiement carte web/manuel existant.
 
 schemes:

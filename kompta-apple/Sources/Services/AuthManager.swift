@@ -73,17 +73,26 @@ final class AuthManager: ObservableObject {
 
     // MARK: - Login
 
-    func login(email: String, password: String) async throws {
-        state = .loading
+    /// Connexion par mot de passe. L'écran de connexion RESTE affiché pendant l'appel : le remplacer par un
+    /// écran de chargement détruisait le formulaire (champs vidés, message d'erreur perdu, mot de passe jamais
+    /// proposé à l'enregistrement dans le Trousseau).
+    func login(email: String, password: String, totpCode: String? = nil) async throws {
+        try await complete(try await api.login(email: email, password: password, totpCode: totpCode))
+    }
+
+    /// Termine une connexion réussie (mot de passe, code, Apple, Google) : jeton, profil, entreprise.
+    func complete(_ response: LoginResponse) async throws {
+        await api.setToken(response.access_token)
         do {
-            let token = try await api.login(email: email, password: password)
-            await api.setToken(token.access_token)
             async let user    = api.me()
             async let company = api.company()
             (currentUser, self.company) = try await (user, company)
             persistSession()
             state = .authenticated
         } catch {
+            await api.clearToken()
+            currentUser = nil
+            company = nil
             state = .unauthenticated
             throw error
         }

@@ -575,9 +575,14 @@ def google_login(payload: GoogleLoginRequest, request: Request, response: Respon
         from google.auth.transport import requests as google_requests
         from google.oauth2 import id_token as google_id_token
         info = google_id_token.verify_oauth2_token(
-            payload.credential, google_requests.Request(), settings.google_client_id
+            payload.credential, google_requests.Request(), None
         )
     except Exception:
+        raise HTTPException(status_code=401, detail="Jeton Google invalide ou expiré.")
+    # Signature, expiration et émetteur sont vérifiés ci-dessus ; l'audience l'est ici
+    # car elle diffère entre le site (client web) et l'app iPhone (client iOS).
+    allowed_audiences = {x for x in (settings.google_client_id, settings.google_ios_client_id) if x}
+    if info.get("aud") not in allowed_audiences:
         raise HTTPException(status_code=401, detail="Jeton Google invalide ou expiré.")
     if not info.get("email_verified"):
         raise HTTPException(status_code=401, detail="Email Google non vérifié.")
