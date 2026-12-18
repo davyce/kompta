@@ -569,7 +569,7 @@ def google_login(payload: GoogleLoginRequest, request: Request, response: Respon
     par email (déjà invité dans KOMPTA), et ouvre une session. Ne crée jamais de
     compte/entreprise automatiquement (sécurité multi-tenant)."""
     settings = get_settings()
-    if not settings.google_client_id:
+    if not (settings.google_client_id or settings.google_ios_client_id):
         raise HTTPException(status_code=503, detail="Connexion Google non configurée.")
     try:
         from google.auth.transport import requests as google_requests

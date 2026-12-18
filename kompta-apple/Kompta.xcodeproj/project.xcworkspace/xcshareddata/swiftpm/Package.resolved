@@ -1,15 +1,6 @@
 {
-  "originHash" : "aed9ec97eb48a5621a778fdd1139216754b0d7d14680ba3a3f9cfd3b3db4ba24",
+  "originHash" : "1f2b718aba391c32ad48c24f1200d0ef9439b9f8bdf3f04cb6e40466a0442152",
   "pins" : [
-    {
-      "identity" : "stripe-ios",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/stripe/stripe-ios",
-      "state" : {
-        "revision" : "dfc152145ced35e248e6fda5a8d6eb620bfcd74f",
-        "version" : "24.25.0"
-      }
-    },
     {
       "identity" : "stripe-terminal-ios",
       "kind" : "remoteSourceControl",
