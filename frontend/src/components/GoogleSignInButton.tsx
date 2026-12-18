@@ -84,9 +84,10 @@ export function GoogleSignInButton({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!enabled) return null;
+  // La zone du bouton doit exister avant que Google y dessine : on la garde
+  // toujours dans le DOM et on la cache tant que Google n'est pas prêt.
   return (
-    <div className="mt-4 flex flex-col items-center gap-3">
+    <div hidden={!enabled} className="mt-4 flex flex-col items-center gap-3">
       <div className="flex w-full items-center gap-3 text-xs text-stone-400">
         <div className="h-px flex-1 bg-stone-200 dark:bg-white/10" /> {tr("components.googleSignIn.or")}
         <div className="h-px flex-1 bg-stone-200 dark:bg-white/10" />
