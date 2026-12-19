@@ -12,10 +12,10 @@ import { api } from "../services/api";
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { login, loginWithCode, registerCompany } = useAuth();
+  const { login, loginWithCode, loginWithGoogle, registerCompany } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "code" | "register" | "reset" | "reset_confirm">(
+  const [mode, setMode] = useState<"login" | "code" | "social" | "register" | "reset" | "reset_confirm">(
     new URLSearchParams(window.location.search).get("mode") === "register" ? "register" : "login"
   );
   // Page publique/vitrine : toujours en mode clair, quelle que soit la
@@ -54,6 +54,30 @@ export function LoginPage() {
   // Double authentification (TOTP) et connexion par code reçu par e-mail ou SMS
   const [totp, setTotp] = useState("");
   const [needTotp, setNeedTotp] = useState(false);
+  // Création d'entreprise à partir d'un compte Google reconnu mais sans compte KOMPTA
+  const [socialCred, setSocialCred] = useState("");
+  const [social, setSocial] = useState({ company_name: "", country: "Congo", signatory_name: "", accept: false });
+  async function onSocialRegister(event: FormEvent) {
+    event.preventDefault();
+    if (social.company_name.trim().length < 2 || !social.signatory_name.trim() || !social.accept) {
+      setError("Renseigne le nom de l'entreprise, ton nom, et accepte les conditions.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const response = await api.socialRegister({
+        provider: "google", credential: socialCred, company_name: social.company_name.trim(), country: social.country,
+        signatory_name: social.signatory_name.trim(), accept_privacy: true, accept_terms: true, accept_disclaimer: true,
+      });
+      await loginWithGoogle(socialCred);
+      afterLogin(response);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("auth.createFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }
   const [codeSent, setCodeSent] = useState<{ masked: string } | null>(null);
   const [loginCode, setLoginCode] = useState("");
   const [methods, setMethods] = useState<{ email_code: boolean; sms_code: boolean } | null>(null);
@@ -281,7 +305,7 @@ export function LoginPage() {
           </header>
 
           <form
-            onSubmit={mode === "login" ? onSubmit : mode === "code" ? (codeSent ? onVerifyCode : onSendCode) : mode === "reset" ? onRequestReset : mode === "reset_confirm" ? onConfirmReset : onRegister}
+            onSubmit={mode === "login" ? onSubmit : mode === "social" ? onSocialRegister : mode === "code" ? (codeSent ? onVerifyCode : onSendCode) : mode === "reset" ? onRequestReset : mode === "reset_confirm" ? onConfirmReset : onRegister}
             className="w-full lg:max-w-md rounded-2xl lg:rounded-lg border border-stone-200 bg-white p-5 sm:p-6 shadow-soft"
           >
             <div className="mb-5">
@@ -289,7 +313,7 @@ export function LoginPage() {
                 {mode === "login" || mode === "code" ? <KeyRound size={20} /> : mode === "reset" || mode === "reset_confirm" ? <ShieldCheck size={20} /> : <UserPlus size={20} />}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-ink">
-                {mode === "login" || mode === "code" ? t("auth.loginTitle") : mode === "reset" ? t("auth.resetTitle") : mode === "reset_confirm" ? t("auth.resetConfirmTitle") : t("auth.registerTitle")}
+                {mode === "login" || mode === "code" ? t("auth.loginTitle") : mode === "social" ? "Créer mon entreprise" : mode === "reset" ? t("auth.resetTitle") : mode === "reset_confirm" ? t("auth.resetConfirmTitle") : t("auth.registerTitle")}
               </h2>
               <p className="mt-1 text-sm text-stone-500 leading-snug">
                 {mode === "login" || mode === "code"
@@ -377,6 +401,28 @@ export function LoginPage() {
                       autoFocus
                     />
                   )}
+                </>
+              ) : mode === "social" ? (
+                <>
+                  <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+                    Aucun compte KOMPTA n'existe encore pour ce compte Google. Crée ton entreprise en quelques secondes.
+                  </p>
+                  <TextInput label={t("auth.companyName")} value={social.company_name}
+                    onChange={(e) => setSocial({ ...social, company_name: e.target.value })} autoFocus />
+                  <SelectInput label={t("auth.country")} value={social.country}
+                    onChange={(e) => setSocial({ ...social, country: e.target.value })}>
+                    {["Congo", "Cameroun", "Gabon", "Tchad", "RCA", "Guinée équatoriale"].map((c) => <option key={c} value={c}>{c}</option>)}
+                  </SelectInput>
+                  <TextInput label={t("auth.signatoryName")} value={social.signatory_name}
+                    onChange={(e) => setSocial({ ...social, signatory_name: e.target.value })} />
+                  <label className="flex items-start gap-2 text-xs text-stone-600">
+                    <input type="checkbox" className="mt-0.5 accent-emerald-600" checked={social.accept}
+                      onChange={(e) => setSocial({ ...social, accept: e.target.checked })} />
+                    <span>J'accepte la <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline">Politique de confidentialité</a>, les <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700 underline">Conditions d'utilisation</a> et la décharge de responsabilité (KOMPTA est fourni « en l'état », l'IA est indicative, je reste responsable de mes sauvegardes et obligations légales).</span>
+                  </label>
+                  <button type="button" onClick={() => { setMode("login"); setSocialCred(""); setError(""); }} className="block text-xs text-stone-400 hover:underline">
+                    Annuler
+                  </button>
                 </>
               ) : mode === "code" ? (
                 <>
@@ -562,6 +608,8 @@ export function LoginPage() {
                   )}
                   {(loading || resetLoading)
                     ? t("auth.verifying")
+                    : mode === "social"
+                    ? "Créer mon entreprise"
                     : mode === "code"
                     ? (codeSent ? t("auth.enter") : "Recevoir un code")
                     : mode === "login"
@@ -587,7 +635,7 @@ export function LoginPage() {
               </button>
             )}
 
-            {mode === "login" && (
+            {(mode === "login" || mode === "register") && (
               <GoogleSignInButton
                 onSuccess={(response) => {
                   if (response.user.role === "super_admin") { navigate("/admin"); return; }
@@ -595,6 +643,7 @@ export function LoginPage() {
                   navigate("/workspace");
                 }}
                 onError={(msg) => setError(msg)}
+                onNoAccount={(cred) => { setSocialCred(cred); setMode("social"); setError(""); }}
               />
             )}
 

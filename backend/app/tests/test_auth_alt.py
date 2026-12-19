@@ -73,3 +73,18 @@ def test_apple_connecte_par_identifiant_lie(monkeypatch) -> None:
         assert client.post("/api/auth/apple/link", json={"identity_token": "t"}, headers=h).json() == {"linked": True}
         ok = client.post("/api/auth/apple", json={"identity_token": "t"})
         assert ok.status_code == 200 and ok.json()["user"]["email"] == ADMIN
+
+
+def test_inscription_google_cree_entreprise_et_refuse_doublon(monkeypatch) -> None:
+    from app.api import routes_auth_alt as alt
+    monkeypatch.setattr(alt, "_google_claims", lambda t: {"email": "nouveau.social@exemple.com", "name": "Nouvelle Personne", "email_verified": True})
+    body = {"provider": "google", "credential": "x", "company_name": "Social SARL", "country": "Congo",
+            "accept_privacy": True, "accept_terms": True, "accept_disclaimer": True}
+    with TestClient(app) as client:
+        refused = client.post("/api/auth/social/register", json={**body, "accept_terms": False})
+        assert refused.status_code == 400
+        ok = client.post("/api/auth/social/register", json=body)
+        assert ok.status_code == 201, ok.text
+        me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {ok.json()['access_token']}"}).json()
+        assert me["email"] == "nouveau.social@exemple.com" and me["role"] == "admin_entreprise"
+        assert client.post("/api/auth/social/register", json=body).status_code == 409

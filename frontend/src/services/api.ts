@@ -196,6 +196,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}): Promis
       path === "/auth/login" ||
       path === "/auth/google" ||
       path === "/auth/code/request" ||
+      path === "/auth/social/register" ||
       path === "/auth/code/verify" ||
       path === "/auth/request-reset" ||
       path === "/auth/reset-password";
@@ -226,6 +227,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ email, password, ...(totp_code ? { totp_code } : {}) })
     }),
+  socialRegister: (payload: {
+    provider: "google" | "apple"; credential: string; company_name: string; country: string;
+    signatory_name: string; accept_privacy: boolean; accept_terms: boolean; accept_disclaimer: boolean;
+  }) =>
+    request<LoginResponse>("/auth/social/register", { method: "POST", body: JSON.stringify(payload) }),
   authMethods: () =>
     request<{ password: boolean; email_code: boolean; sms_code: boolean; google: boolean; apple: boolean }>("/auth/methods"),
   requestLoginCode: (identifier: string) =>

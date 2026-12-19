@@ -1,7 +1,8 @@
 """Connexion sans mot de passe : code par e-mail ou SMS, « Se connecter avec Apple ».
 
-Le mot de passe reste possible (POST /auth/login). Ces modes ne créent JAMAIS de compte ni d'entreprise
-(sécurité multi-tenant) : ils retrouvent un utilisateur déjà invité ou inscrit, par e-mail ou téléphone.
+Le mot de passe reste possible (POST /auth/login). Les connexions retrouvent un utilisateur déjà invité ou
+inscrit. Seule la route /auth/social/register crée un compte, et seulement avec un jeton Google ou Apple
+vérifié, les consentements légaux et un nom d'entreprise (jamais un rattachement à une entreprise existante).
 """
 from __future__ import annotations
 
@@ -259,3 +260,68 @@ def apple_link(payload: AppleLogin, db: Session = Depends(get_db), current_user:
         db.add(LinkedIdentity(user_id=current_user.id, provider="apple", subject=sub))
         db.commit()
     return {"linked": True}
+
+
+# ── Créer son entreprise avec Google ou Apple ───────────────────────────────
+class SocialRegister(BaseModel):
+    provider: str                     # "google" | "apple"
+    credential: str                   # jeton d'identité vérifié côté serveur
+    company_name: str
+    country: str = "Congo"
+    industry: str = "Services"
+    admin_full_name: str = ""
+    signatory_name: str = ""
+    accept_privacy: bool = False
+    accept_terms: bool = False
+    accept_disclaimer: bool = False
+
+
+def _google_claims(token: str) -> dict:
+    s = get_settings()
+    try:
+        from google.auth.transport import requests as google_requests
+        from google.oauth2 import id_token as google_id_token
+        info = google_id_token.verify_oauth2_token(token, google_requests.Request(), None)
+    except Exception:
+        raise HTTPException(401, "Jeton Google invalide ou expiré.")
+    if info.get("aud") not in {x for x in (s.google_client_id, s.google_ios_client_id) if x}:
+        raise HTTPException(401, "Jeton Google invalide ou expiré.")
+    if not info.get("email_verified"):
+        raise HTTPException(401, "E-mail Google non vérifié.")
+    return info
+
+
+@router.post("/auth/social/register", response_model=TokenResponse, status_code=201)
+@_limiter.limit("10/minute")
+def social_register(payload: SocialRegister, request: Request, response: Response, db: Session = Depends(get_db)) -> TokenResponse:
+    from app.api.routes import register_company
+    from app.schemas.domain import CompanyRegistrationRequest
+
+    if payload.provider == "google":
+        info = _google_claims(payload.credential)
+    elif payload.provider == "apple":
+        info = _apple_claims(payload.credential)
+    else:
+        raise HTTPException(400, "Fournisseur inconnu.")
+    email = (info.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(400, "Ce compte ne communique pas d'adresse e-mail. Crée ton compte avec un e-mail et un mot de passe.")
+    if payload.provider == "apple" and info.get("email_verified") not in (True, "true"):
+        raise HTTPException(401, "E-mail Apple non vérifié.")
+    if _find_user(db, email) is not None:
+        raise HTTPException(409, "Un compte existe déjà avec cet e-mail. Utilise « Se connecter ».")
+    name = (payload.admin_full_name or info.get("name") or email.split("@")[0]).strip()
+    if len(name) < 2:
+        name = email.split("@")[0] or "Administrateur"
+    req = CompanyRegistrationRequest(
+        company_name=payload.company_name, industry=payload.industry, country=payload.country,
+        admin_full_name=name, admin_email=email,
+        password=secrets.token_urlsafe(24),        # inutilisé : la connexion passe par Google/Apple (ou « mot de passe oublié »)
+        signatory_name=payload.signatory_name or name,
+        accept_privacy=payload.accept_privacy, accept_terms=payload.accept_terms, accept_disclaimer=payload.accept_disclaimer,
+    )
+    out = register_company(req, response, db)
+    if payload.provider == "apple":
+        db.add(LinkedIdentity(user_id=out.user.id, provider="apple", subject=str(info["sub"])))
+        db.commit()
+    return out

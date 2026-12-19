@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../app/AuthContext";
-import { api, type LoginResponse } from "../services/api";
+import { api, ApiError, type LoginResponse } from "../services/api";
 import i18n from "../i18n";
 
 // Google Identity Services — typage minimal
@@ -37,9 +37,12 @@ function loadGsi(): Promise<void> {
 export function GoogleSignInButton({
   onSuccess,
   onError,
+  onNoAccount,
 }: {
   onSuccess: (resp: LoginResponse) => void;
   onError: (msg: string) => void;
+  /** Google a authentifié la personne mais aucun compte KOMPTA n'existe : propose la création. */
+  onNoAccount?: (credential: string) => void;
 }) {
   const { t: tr } = useTranslation();
   const { loginWithGoogle } = useAuth();
@@ -62,6 +65,7 @@ export function GoogleSignInButton({
             try {
               onSuccess(await loginWithGoogle(r.credential));
             } catch (e) {
+              if (onNoAccount && e instanceof ApiError && e.status === 404) { onNoAccount(r.credential); return; }
               onError(e instanceof Error ? e.message : tr("components.googleSignIn.errors.loginImpossible"));
             }
           },
