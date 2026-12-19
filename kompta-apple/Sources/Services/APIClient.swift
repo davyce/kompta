@@ -264,6 +264,15 @@ actor APIClient {
     func linkApple(identityToken: String) async throws {
         try await send("/auth/apple/link", body: AppleBody(identity_token: identityToken))
     }
+    private struct SocialRegisterBody: Encodable {
+        let provider: String, credential: String, company_name: String, country: String, signatory_name: String
+        let accept_privacy = true, accept_terms = true, accept_disclaimer = true
+    }
+    /// Crée une entreprise (et son administrateur) à partir d'un compte Apple ou Google vérifié côté serveur.
+    func socialRegister(provider: String, credential: String, companyName: String, country: String, signatoryName: String) async throws -> LoginResponse {
+        try await post("/auth/social/register", body: SocialRegisterBody(provider: provider, credential: credential, company_name: companyName,
+                                                                            country: country, signatory_name: signatoryName))
+    }
     func googleLogin(idToken: String) async throws -> LoginResponse {
         try await post("/auth/google", body: GoogleBody(credential: idToken))
     }

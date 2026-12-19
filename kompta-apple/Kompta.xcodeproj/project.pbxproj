@@ -52,6 +52,7 @@
 		68F6D13D45ADEBDB61C26DBF /* ModuleHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D251BDB584F13900DFC765C /* ModuleHub.swift */; };
 		69F0A6A78A557F6F74FB32A2 /* BankReconciliationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18CA87EE9665DBE036324EA /* BankReconciliationView.swift */; };
 		6ADA0B6558FF0BB8B7F45824 /* CurrencyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB940D3851D5679A32875AB /* CurrencyManager.swift */; };
+		6DB37D9DEB682A2FC10407E0 /* SocialSignupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE629DD1FDF62D4F9A059C5 /* SocialSignupSheet.swift */; };
 		6F4196470C273EDE91D46215 /* BusinessViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660A64A755B0A823DC7B4079 /* BusinessViews.swift */; };
 		6FD83BE6A465FC726D5CE48C /* DomainModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDBEC2E5CA29CA7A9F7BBCF9 /* DomainModels.swift */; };
 		715BE6B23BE795416C8452C2 /* GroupModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E286CB16FEF4524A71D9C0A /* GroupModels.swift */; };
@@ -121,6 +122,7 @@
 		F76E89D135DDAA1A9679954D /* PurchasesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 297CEF818E8C1C947B5BEB89 /* PurchasesViews.swift */; };
 		F87BFAAF08DBA02905925320 /* HRExtraViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9A528B2D84A4F5A1B76ECD /* HRExtraViews.swift */; };
 		F93DDD6398F9A594B39F8B69 /* LimuleChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990D81000FB516878BA7C424 /* LimuleChatView.swift */; };
+		FA95175CDB32CF002F026271 /* SocialSignupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE629DD1FDF62D4F9A059C5 /* SocialSignupSheet.swift */; };
 		FAD061691A7FB30C0BBB39DC /* AIAnalysisPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4487D3CE978220483B82CD67 /* AIAnalysisPanel.swift */; };
 		FE5CFF7A4F917558BE3286AE /* HRExtraViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F9A528B2D84A4F5A1B76ECD /* HRExtraViews.swift */; };
 		FEEDBB9988A519C6C1FA4B52 /* LimuleDocumentChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DEA1E7799EEA39F09ECBEAE /* LimuleDocumentChatView.swift */; };
@@ -149,6 +151,7 @@
 		3F0B1CFF7AFC9EDA6569A371 /* CrmViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrmViews.swift; sourceTree = "<group>"; };
 		4487D3CE978220483B82CD67 /* AIAnalysisPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAnalysisPanel.swift; sourceTree = "<group>"; };
 		48A309EFA85475F24ACDC2C6 /* MarkdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownText.swift; sourceTree = "<group>"; };
+		4BE629DD1FDF62D4F9A059C5 /* SocialSignupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialSignupSheet.swift; sourceTree = "<group>"; };
 		55170B62A38E88B30FA3639D /* PDFExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExport.swift; sourceTree = "<group>"; };
 		57D2D8C816BBD4F12A937088 /* EnterpriseViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnterpriseViews.swift; sourceTree = "<group>"; };
 		5E66EBB800555BAFECCA5529 /* KomptaMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KomptaMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -238,6 +241,7 @@
 			children = (
 				F28CE337254CC475A9781F72 /* ActivationView.swift */,
 				34302996CFECB2C83D8235C1 /* LoginView.swift */,
+				4BE629DD1FDF62D4F9A059C5 /* SocialSignupSheet.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -585,6 +589,7 @@
 				C407F9024F86F3CF55D7FF7F /* ScanProductView.swift in Sources */,
 				EA8C06FAFB8C286B8C8A1889 /* SecurityView.swift in Sources */,
 				98013947E273088E2195FC80 /* SettingsView.swift in Sources */,
+				6DB37D9DEB682A2FC10407E0 /* SocialSignupSheet.swift in Sources */,
 				C4D14BCC17E6A53CEE709FED /* StoreKitManager.swift in Sources */,
 				AF50E8F373C339DD0A6A6866 /* SubscriptionPurchaseView.swift in Sources */,
 				BB43B6EA0532EEE5E70799B3 /* SuperAdminShell.swift in Sources */,
@@ -647,6 +652,7 @@
 				4A9A4098A3108750CDF42A85 /* ScanProductView.swift in Sources */,
 				DBA190C6E3B8D0AC62EDA501 /* SecurityView.swift in Sources */,
 				ACBC4644AA007A79B73C3D45 /* SettingsView.swift in Sources */,
+				FA95175CDB32CF002F026271 /* SocialSignupSheet.swift in Sources */,
 				EACDBA9794194874BCA1B25D /* StoreKitManager.swift in Sources */,
 				BC2BE2253EE2B74C4EECBCEC /* SubscriptionPurchaseView.swift in Sources */,
 				F553AEF0A1FE12D88D8A8AC8 /* SuperAdminShell.swift in Sources */,

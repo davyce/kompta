@@ -22,9 +22,18 @@ struct LoginView: View {
     @State private var codeIdentifier = ""
     @State private var codeValue = ""
     @State private var codeInfo: APIClient.CodeRequestResponse?
+    @State private var pendingSocial: PendingSocial?
     @Environment(\.webAuthenticationSession) private var webAuth
     @FocusState private var focus: Field?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Compte Apple/Google authentifié mais sans compte KOMPTA : on propose de créer l'entreprise.
+    struct PendingSocial: Identifiable {
+        let id = UUID()
+        let provider: String
+        let token: String
+        let suggestedName: String
+    }
 
     fileprivate enum AuthMode: String, CaseIterable {
         case login, register, reset, resetConfirm, code, codeVerify
@@ -548,7 +557,10 @@ struct LoginView: View {
             guard let cred = auth0.credential as? ASAuthorizationAppleIDCredential, let data = cred.identityToken,
                   let token = String(data: data, encoding: .utf8) else { errorMsg = "La connexion avec Apple a échoué. Réessaie."; return }
             isLoading = true; defer { isLoading = false }
-            do { try await auth.complete(try await APIClient.shared.appleLogin(identityToken: token)) } catch { handle(error) }
+            let fullName = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
+            do { try await auth.complete(try await APIClient.shared.appleLogin(identityToken: token)) }
+            catch APIError.serverError(404, _) { pendingSocial = PendingSocial(provider: "apple", token: token, suggestedName: fullName) }
+            catch { handle(error) }
         }
     }
 
@@ -557,8 +569,15 @@ struct LoginView: View {
         errorMsg = nil; isLoading = true; defer { isLoading = false }
         do {
             let idToken = try await GoogleSignInFlow.idToken(clientId: id, session: webAuth)
-            try await auth.complete(try await APIClient.shared.googleLogin(idToken: idToken))
+            do { try await auth.complete(try await APIClient.shared.googleLogin(idToken: idToken)) }
+            catch APIError.serverError(404, _) { pendingSocial = PendingSocial(provider: "google", token: idToken, suggestedName: "") }
         } catch GoogleSignInFlow.Failure.cancelled { return } catch { handle(error) }
+    }
+
+    private func createFromSocial(_ p: PendingSocial, company: String, country: String, signatory: String) async throws {
+        try await auth.complete(try await APIClient.shared.socialRegister(provider: p.provider, credential: p.token, companyName: company,
+                                                                          country: country, signatoryName: signatory))
+        pendingSocial = nil
     }
 
     private var alternativeLogins: some View {
@@ -592,6 +611,11 @@ struct LoginView: View {
             }
         }
         .disabled(isLoading)
+        .sheet(item: $pendingSocial) { p in
+            SocialSignupSheet(pending: p) { company, country, signatory in
+                try await createFromSocial(p, company: company, country: country, signatory: signatory)
+            }
+        }
     }
 
     private var codeRequestFields: some View {
